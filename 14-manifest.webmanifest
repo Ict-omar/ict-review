@@ -1,0 +1,12 @@
+{
+  "name": "أكاديمي ICT — المراجعات التفاعلية",
+  "short_name": "أكاديمي ICT",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060d26",
+  "theme_color": "#060d26",
+  "description": "مراجعات تفاعلية لتكنولوجيا المعلومات والاتصالات — أ. تامر النجار"
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060d26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>أكاديمي ICT</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="top"></div>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="grades.js"></script>
+<script>
+  /* اختيار الصف من الرابط: app.html?g=g4 */
+  (function () {
+    var gid = (new URLSearchParams(location.search).get('g') || 'g4');
+    var g = window.GRADES[gid] || window.GRADES.g4;
+    window.ICT_GRADE = g;
+    window.ICT_GID = gid;
+    document.title = 'أكاديمي ICT — ' + g.label;
+    if (g.term) {
+      var d = document.createElement('meta');
+      d.name = 'description';
+      d.content = 'أكاديمي ICT — مراجعة تفاعلية لـ' + g.label + '، ' + g.subject + '، ' + g.term + '.';
+      document.head.appendChild(d);
+    }
+    if (window.ICT_CONFIG && window.ICT_CONFIG.teacherName) {
+      window.ICT_TEACHER_NAME = window.ICT_CONFIG.teacherName;
+    }
+  })();
+</script>
+<script>
+  /* تحميل بنك أسئلة الصف المطلوب فقط */
+  (function () {
+    var id = window.ICT_GID || 'g4';
+    document.write('<script src="bank-' + id + '.js"><\/script>');
+  })();
+</script>
+<script src="cloud.js"></script>
+<script src="central.js"></script>
+<script src="engine.js"></script>
+<script>
+  /* تشغيل طبقة السحابة بعد ما التطبيق يقلع */
+  (function () {
+    if (!window.ICT_CLOUD) return;
+    try {
+      ICT_CLOUD.init(window.ICT_GRADE);
+      ICT_CLOUD.onChange = paint;
+      paint();
+      setInterval(paint, 6000);
+    } catch (e) {}
+
+    function paint() {
+      var el = document.getElementById('syncPill');
+      var n = ICT_CLOUD.pending();
+      if (!ICT_CLOUD.enabled) { if (el) el.remove(); return; }
+      if (!n) { if (el) el.remove(); return; }
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'syncPill';
+        el.style.cssText = 'position:fixed;bottom:12px;inset-inline-start:12px;z-index:80;background:rgba(245,197,66,.15);color:#ffe08a;border:1px solid rgba(245,197,66,.4);padding:6px 12px;border-radius:999px;font:700 12px/1.4 Cairo,system-ui,sans-serif;pointer-events:none';
+        document.body.appendChild(el);
+      }
+      el.textContent = '↑ ' + n + ' نتيجة في انتظار الإرسال';
+    }
+  })();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
+</body>
+</html>
