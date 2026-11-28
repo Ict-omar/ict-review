@@ -221,7 +221,7 @@ function render() {
     examSetup: viewExamSetup, exam: viewExam, examResult: viewExamResult,
     boardSetup: viewBoardSetup, board: viewBoard, teacherGate: viewTeacherGate,
     teacher: viewTeacher, central: function () { return typeof viewCentral === 'function' ? viewCentral() : viewHome(); }, import: viewImport, help: viewHelp, settings: viewSettings,
-    cert: viewCert,
+    cert: viewCert, myCert: viewMyCert,
   }[v] || viewHome)();
   $('#top').innerHTML = v === 'login' ? '' : topbar();
   $('#app').innerHTML = body;
@@ -231,7 +231,6 @@ function render() {
 
 /* ============ LOGIN / STUDENTS ============ */
 function viewLogin() {
-  const list = DB.students.slice().sort((a, b) => (b.last || 0) - (a.last || 0));
   return `<div class="wrap" style="padding-top:34px;padding-bottom:40px">
     <div class="hero-in center" style="padding:28px 20px">
       <div class="logo" style="width:64px;height:64px;border-radius:20px;font-size:1.4rem;margin:0 auto 12px">ICT</div>
@@ -240,44 +239,47 @@ function viewLogin() {
     </div>
 
     <div class="card" style="margin-top:16px">
-      <div class="sec-title"><h2>مين اللي بيلعب؟</h2><div class="line"></div><span class="badge">${arNum(list.length)} طالب</span></div>
-      ${list.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
-        ${list.map(s => { const x = stats(s); return `<button class="tile" style="min-height:auto" onclick="enterAs('${s.id}')">
-          <div class="row" style="gap:8px;align-items:center">
-            <span class="av" style="width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--onGold);display:grid;place-items:center;font-weight:900">${esc(s.name.trim().slice(0, 1))}</span>
-            <span><b style="display:block;font-size:.92rem">${esc(s.name)}</b><span class="muted" style="font-size:.72rem">${esc(s.cls || 'بدون فصل')} · ${arNum(x.answered)}/${arNum(x.total)}</span></span>
-          </div>
-          <div class="bar-mini" style="margin-top:8px"><i style="width:${Math.round(x.answered / Math.max(1, x.total) * 100)}%;background:var(--gold)"></i></div>
-        </button>`; }).join('')}
-      </div>` : `<p class="muted" style="font-size:.9rem">مفيش حسابات لسه — اكتب اسمك تحت وابدأ.</p>`}
-    </div>
-
-    <div class="card" style="margin-top:14px">
-      <div class="sec-title"><h2>طالب جديد</h2><div class="line"></div></div>
+      <div class="sec-title"><h2>دخول الطالب</h2><div class="line"></div><span class="badge">${ico('lock', 14)} خاص</span></div>
+      <p class="muted" style="font-size:.86rem;margin:0 0 12px">اكتب اسمك وكودك السري. محدش هيشوف اسمك ولا نتيجتك غيرك، والمدرس بس هو اللي بيشوف الجميع.</p>
       <div class="two">
-        <label class="field"><span>الاسم</span><input id="newName" class="inp" placeholder="مثال: أحمد محمد" maxlength="24" autocomplete="off"></label>
+        <label class="field"><span>الاسم</span><input id="newName" class="inp" placeholder="مثال: أحمد محمد" maxlength="24" autocomplete="off" onkeydown="if(event.key==='Enter')document.getElementById('newPin').focus()"></label>
         <label class="field"><span>المجموعة</span>
           <select id="newCls" class="inp">
             ${GROUPS.map(g => `<option>${esc(g)}</option>`).join('')}
           </select>
         </label>
       </div>
-      <button class="btn primary" style="width:100%" onclick="createStudent()">ابدأ المراجعة ←</button>
+      <label class="field" style="margin-top:6px"><span>كودك السري (٤ أرقام)</span><input id="newPin" class="inp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" dir="ltr" style="text-align:center;letter-spacing:8px;font-size:1.2rem" onkeydown="if(event.key==='Enter')createStudent()"></label>
+      <p class="hint" style="margin:4px 0 12px">أول مرة؟ اختار أي ٤ أرقام وافتكرهم. هتحتاجهم لما ترجع تكمل.</p>
+      <button class="btn primary" style="width:100%" onclick="createStudent()">دخول / ابدأ المراجعة ←</button>
       <div class="center" style="margin-top:12px"><button class="btn ghost" style="font-size:.82rem;padding:8px 14px" onclick="S.gateTarget=null;go('teacherGate')">${ico('lock')} دخول المدرس</button></div>
     </div>
-    <div class="foot">${window.ICT_CLOUD && ICT_CLOUD.enabled ? 'تقدمك بيتحفظ على جهازك وبيتبعت للمدرس تلقائيًا' : 'بياناتك محفوظة على هذا الجهاز فقط · يعمل بدون إنترنت'}</div>
+    <div class="foot">${window.ICT_CLOUD && ICT_CLOUD.enabled ? 'تقدمك بيتحفظ على جهازك وبيتبعت للمدرس تلقائيًا' : 'بياناتك محفوظة على هذا الجهاز'}</div>
   </div>`;
 }
+var SESS_KEY = 'ict.sess.' + GRADE.id;
+function setSession(id) { try { if (id) sessionStorage.setItem(SESS_KEY, id); else sessionStorage.removeItem(SESS_KEY); } catch (e) {} }
+function getSession() { try { return sessionStorage.getItem(SESS_KEY); } catch (e) { return null; } }
+function normName(n) { return String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
 function createStudent() {
-  const name = ($('#newName').value || '').trim();
+  const name = ($('#newName').value || '').replace(/\s+/g, ' ').trim();
   const cls = $('#newCls').value;
+  const pinEl = $('#newPin'); const pin = pinEl ? String(pinEl.value || '').trim() : '';
   if (name.length < 2) { toast('اكتب الاسم الأول على الأقل'); $('#newName').focus(); return; }
-  const s = { id: uid(), name, cls, created: Date.now(), last: Date.now(), prog: {}, exams: [] };
-  DB.students.push(s); DB.lastSid = s.id; S.sid = s.id; DB.signedOut = false; save();
+  if (!/^\d{4}$/.test(pin)) { toast('الكود لازم يكون ٤ أرقام'); if (pinEl) pinEl.focus(); return; }
+  const found = DB.students.find(x => normName(x.name) === normName(name) && x.cls === cls);
+  if (found) {
+    if (!found.pin) found.pin = pin;
+    else if (found.pin !== pin) { toast('الاسم أو الكود مش مظبوط. لو أول مرة جرّب اسم تاني.'); if (pinEl) { pinEl.value = ''; pinEl.focus(); } return; }
+    found.last = Date.now(); S.sid = found.id; DB.lastSid = found.id; DB.signedOut = false; setSession(found.id); save();
+    go('home'); toast('أهلًا ' + found.name); return;
+  }
+  const st = { id: uid(), name, cls, pin, created: Date.now(), last: Date.now(), prog: {}, exams: [] };
+  DB.students.push(st); DB.lastSid = st.id; S.sid = st.id; DB.signedOut = false; setSession(st.id); save();
   go('home'); toast('أهلًا ' + name);
 }
 function enterAs(id) {
-  S.sid = id; DB.lastSid = id; DB.signedOut = false; const s = student(); if (s) s.last = Date.now(); save();
+  S.sid = id; DB.lastSid = id; DB.signedOut = false; setSession(id); const s = student(); if (s) s.last = Date.now(); save();
   go('home');
 }
 function logout() { exitToLogin(); }
@@ -288,7 +290,7 @@ function exitToLogin() {
   if (B.timer) { clearInterval(B.timer); B.timer = null; }
   P = { list: [], i: 0, mode: 'all', topic: null, sel: null, revealed: false, selfOk: null, ok: 0, no: 0, streak: 0, done: false, skipped: 0 };
   S.sid = null; S.teacher = false; S.gateTarget = null; S.arg = null; S.tcls = null;
-  DB.signedOut = true; save();
+  DB.signedOut = true; setSession(null); save();
   go('login');
   toast('تم الخروج — تقدم كل طالب محفوظ');
 }
@@ -331,6 +333,7 @@ function viewHome() {
         </div>
         <span class="n" style="position:static">${arNum(x.total)} سؤال</span>
       </button>`;
+  const myc = `<button class="btn" style="margin-top:10px;width:100%;justify-content:center" onclick="go('myCert')">${ico('award')} شهادتي</button>`;
   const rest = `
       <button class="tile" onclick="startPractice('mistakes')">
         <div class="ic">${ico('repeat', 22)}</div><b>مراجعة الأخطاء</b>
@@ -370,7 +373,7 @@ function viewHome() {
       <button class="btn exitbtn" style="font-size:.86rem;padding:10px 16px" onclick="exitToLogin()" title="خروج والرجوع لشاشة الدخول — التقدم محفوظ">${ico('repeat')} خروج / طالب جديد</button>
     </div>
     <div class="tiles" style="${T ? '' : 'grid-template-columns:1fr;padding-bottom:10px'}">
-      ${quick}${T ? rest : ''}
+      ${quick}${myc}${T ? rest : ''}
     </div>
     ${T ? '' : `<div class="center" style="padding:0 0 34px">
       <button class="btn ghost" style="font-size:.82rem;padding:8px 14px" onclick="S.gateTarget=null;go('teacherGate')">${ico('lock')} دخول المدرس</button>
@@ -900,6 +903,42 @@ function viewExamResult() {
 }
 
 /* ============ CERTIFICATE ============ */
+function certBrand() {
+  const ph = window.ICT_PHOTO ? `<img src="${window.ICT_PHOTO}" alt="" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:3px solid #c9a227">` : '';
+  return `<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;direction:ltr">${ph}<div style="text-align:left;line-height:1.35"><b style="color:#16204a;font-size:.95rem">MR: Tamer ELnaggar</b><br><span style="font-size:.8rem;color:#4a5578">01003137591</span></div></div>`;
+}
+function viewMyCert() {
+  const st = student(); if (!st) return viewLogin();
+  const x = stats(st);
+  const d = new Date();
+  const dateTxt = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+  if (!x.answered) {
+    return `<div class="wrap" style="padding-bottom:40px"><div class="qbar"><button class="btn ghost" onclick="go('home')">→ رجوع</button><h2 style="font-size:1.1rem">شهادتي</h2></div>
+      <div class="card center" style="max-width:480px;margin:0 auto"><p class="muted">الشهادة بتظهر بعد ما تجاوب على أسئلة. ابدأ مراجعة سريعة الأول.</p><button class="btn primary" style="margin-top:10px" onclick="startPractice('all')">ابدأ المراجعة</button></div></div>`;
+  }
+  const grade = x.acc >= 90 ? 'ممتاز' : x.acc >= 80 ? 'جيد جدًا' : x.acc >= 65 ? 'جيد' : x.acc >= 50 ? 'مقبول' : 'يحتاج مراجعة';
+  return `<div class="wrap" style="padding-bottom:40px">
+    <div class="qbar noprint"><button class="btn ghost" onclick="go('home')">→ رجوع</button><h2 style="font-size:1.1rem">شهادتي</h2>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn primary" onclick="window.print()">${ico('printer')} طباعة / PDF</button></div>
+    <div class="cert" id="certBox">
+      <div style="font-size:.8rem;letter-spacing:2px;color:#8a6508;font-weight:800">أكاديمي ICT</div>
+      <h3>شهادة تقدير ومشاركة</h3>
+      <div style="font-size:.85rem;color:#4a5578">${esc(GRADE.label)} — ${esc(GRADE.subject)} · ${esc(GRADE.term)}</div>
+      <div style="font-size:.9rem;color:#4a5578;margin-top:10px">تشهد إدارة المراجعة بأن الطالب/ـة</div>
+      <div class="nm">${esc(st.name)}</div>
+      <div style="font-size:.85rem;color:#4a5578">${esc(st.cls || '')}</div>
+      <div style="font-size:.9rem;color:#4a5578;margin-top:8px">أنجز/ت مراجعة نوفمبر بنسبة إجابات صحيحة</div>
+      <div class="sc">${arNum(x.acc)}%</div>
+      <div style="font-size:.95rem;font-weight:800;color:#16204a;margin-top:4px">${arNum(x.answered)} سؤال اتجاوب من ${arNum(x.total)} · ${arNum(x.mastered)} سؤال متقن</div>
+      <div style="font-size:.85rem;color:#4a5578;margin-top:6px">التقدير: ${grade}</div>
+      ${certBrand()}
+      <div class="meta"><span>التاريخ: ${arNum(dateTxt)}</span><span>المدرس: ${esc(DB.settings.teacherName)}</span></div>
+      <div class="sig">التوقيع: ____________________</div>
+    </div>
+    <p class="hint center noprint" style="margin-top:8px">من نافذة الطباعة اختار "حفظ كـ PDF" لو عايز تحتفظ بالشهادة.</p>
+  </div>`;
+}
 function viewCert() {
   const st = student(); if (!st) return viewLogin();
   const total = X.list.length;
@@ -920,6 +959,7 @@ function viewCert() {
       <div class="sc">${arNum(acc)}%</div>
       <div style="font-size:.95rem;font-weight:800;color:#16204a;margin-top:4px">${arNum(ok)} إجابة صحيحة من ${arNum(total)}</div>
       <div style="font-size:.85rem;color:#4a5578;margin-top:6px">التقدير: ${acc >= 90 ? 'ممتاز' : acc >= 80 ? 'جيد جدًا' : acc >= 65 ? 'جيد' : acc >= 50 ? 'مقبول' : 'يحتاج مراجعة'}</div>
+      ${certBrand()}
       <div class="meta"><span>التاريخ: ${arNum(dateTxt)}</span><span>المدرس: ${esc(DB.settings.teacherName)}</span></div>
       <div class="sig">التوقيع: ____________________</div>
     </div>
@@ -1147,7 +1187,7 @@ function viewTeacher() {
             <td class="num">${arNum(x.mastered)}</td>
             <td class="num" style="color:${x.mistakes ? 'var(--bad)' : 'var(--muted)'}">${arNum(x.mistakes)}</td>
             <td class="muted">${arNum(lastTxt)}</td>
-            <td><button class="btn ghost" style="padding:4px 10px;font-size:.72rem;min-height:30px" onclick="teacherReset('${s.id}')">تصفير</button></td>
+            <td><button class="btn ghost" style="padding:4px 10px;font-size:.72rem;min-height:30px" onclick="teacherReset('${s.id}')">تصفير</button> <button class="btn ghost" style="padding:4px 10px;font-size:.72rem;min-height:30px" onclick="teacherResetPin('${s.id}')">كود جديد</button></td>
           </tr>`;
         }).join('')}</tbody></table></div>` : `<p class="muted" style="font-size:.9rem">مفيش طلبة في المجموعة دي.</p>`}
     </div>
@@ -1176,6 +1216,11 @@ function viewTeacher() {
       }).join('')}
     </div>
   </div>`;
+}
+function teacherResetPin(id) {
+  const s = DB.students.find(x => x.id === id); if (!s) return;
+  if (!confirm('مسح الكود السري لـ ' + s.name + '؟ الطالب هيختار كود جديد عند دخوله.')) return;
+  s.pin = ''; save(); toast('تم مسح الكود');
 }
 function teacherReset(id) {
   const s = DB.students.find(x => x.id === id); if (!s) return;
@@ -1432,11 +1477,21 @@ function boot() {
     b.textContent = 'المتصفح ده مش بيسمح بحفظ البيانات من ملف محلي — التقدم هيتحسب لكن مش هيتحفظ بعد الإغلاق. افتح الملف من تطبيق ملفات أو استخدم نسخة على الويب.';
     document.body.appendChild(b);
   }
-  const last = DB.students.find(s => s.id === DB.lastSid);
-  S.sid = DB.signedOut ? null : (last ? last.id : (DB.students.length ? DB.students[0].id : null));
+  const cur = DB.students.find(s => s.id === getSession());
+  S.sid = cur ? cur.id : null;
   S.view = S.sid ? 'home' : 'login';
   render();
   window.addEventListener('beforeprint', () => { });
 }
 boot();
+/* خروج تلقائي بعد فترة خمول عشان طالب مايلاقيش حساب طالب قبله على نفس الجهاز */
+(function () {
+  var last = Date.now();
+  ['click', 'keydown', 'touchstart', 'pointerdown'].forEach(function (e) { document.addEventListener(e, function () { last = Date.now(); }, true); });
+  setInterval(function () {
+    if (!S.sid || S.teacher) return;
+    if (S.view === 'exam' || S.view === 'board') { last = Date.now(); return; }
+    if (Date.now() - last > 10 * 60 * 1000) exitToLogin();
+  }, 20000);
+})();
 
