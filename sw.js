@@ -1,5 +1,5 @@
 /* Service Worker — يخلي التطبيق يفتح بدون إنترنت */
-const CACHE = 'ict-v4';
+const CACHE = 'ict-v5';
 const SHELL = [
   './',
   './index.html',
