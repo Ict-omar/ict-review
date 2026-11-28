@@ -236,7 +236,7 @@ function viewLogin() {
     <div class="hero-in center" style="padding:28px 20px">
       <div class="logo" style="width:64px;height:64px;border-radius:20px;font-size:1.4rem;margin:0 auto 12px">ICT</div>
       <h1 style="font-size:clamp(1.4rem,5vw,2rem)">أكاديمي <em>ICT</em></h1>
-      <p class="muted" style="max-width:44ch;margin:6px auto 0">مراجعة تفاعلية للصف الرابع الابتدائي — الترم الأول · ${esc(DB.settings.teacherName)}</p>
+      <p class="muted" style="max-width:44ch;margin:6px auto 0">مراجعة تفاعلية ${esc(GRADE.label)} — ${esc(GRADE.term)} · ${esc(DB.settings.teacherName)}</p>
     </div>
 
     <div class="card" style="margin-top:16px">
