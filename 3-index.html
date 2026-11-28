@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060d26">
+<link rel="icon" href="data:,">
+<title>أكاديمي ICT — اختار صفّك</title>
+<style>
+  :root{--bg:#060d26;--bg2:#0b1b4a;--card:#0f1c3d;--line:rgba(245,197,66,.22);--gold:#f5c542;--gold2:#ffe08a;--text:#eef2ff;--muted:#9fb0e6}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:radial-gradient(1100px 520px at 85% -10%,#1d3a8a 0%,transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 55%);color:var(--text);font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;line-height:1.65;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .top{display:flex;align-items:center;gap:12px;padding:18px 0}
+  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,var(--gold),#c8952a);color:#1a1400;display:grid;place-items:center;font-weight:900;font-size:1rem;letter-spacing:.5px}
+  .brand b{display:block;font-size:1.05rem;color:var(--gold2)}
+  .brand small{color:var(--muted);font-size:.75rem}
+  .hero{padding:28px 0 8px;text-align:center}
+  .hero h1{font-size:clamp(1.5rem,4.6vw,2.3rem);margin:.2em 0 .3em}
+  .hero h1 em{color:var(--gold);font-style:normal}
+  .hero p{color:var(--muted);max-width:52ch;margin:0 auto;font-size:.95rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:26px 0 8px}
+  .card{background:linear-gradient(160deg,var(--card),#0a1530);border:1px solid var(--line);border-radius:20px;padding:18px;display:block;transition:.18s;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .card .pill{display:inline-block;font-size:.7rem;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(245,197,66,.14);color:var(--gold2);border:1px solid var(--line)}
+  .card h2{font-size:1.1rem;margin:10px 0 4px}
+  .card p{margin:0;color:var(--muted);font-size:.82rem}
+  .card .go{margin-top:14px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:.85rem;color:var(--gold2)}
+  .card.soon{opacity:.62;cursor:not-allowed}
+  .card.soon:hover{transform:none;border-color:var(--line)}
+  .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .note{margin:22px 0 0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:.85rem}
+  .note b{color:var(--gold2)}
+  .foot{text-align:center;color:var(--muted);font-size:.78rem;padding:26px 0 34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">ICT</div>
+    <div class="brand"><b>أكاديمي ICT</b><small>مراجعات تفاعلية · أ. تامر النجار</small></div>
+  </div>
+
+  <div class="hero">
+    <h1>اختار <em>صفّك</em> وابدأ المراجعة</h1>
+    <p>أسئلة صح/خطأ واختيار من متعدد، نتيجة فورية، وشريط تقدم. شغال على الموبايل والسبورة الذكية، وبدون إنترنت كمان.</p>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="note">
+    <b>للمدرس:</b> نتائج الطلبة بتتجمع تلقائيًا على السيرفر وتظهر في «لوحة المدرس ← نتائج كل الأجهزة» من أي جهاز، بعد تسجيل الدخول بحساب المدرس.
+  </div>
+
+  <div class="foot">أكاديمي ICT · تكنولوجيا المعلومات والاتصالات</div>
+</div>
+
+<script src="grades.js"></script>
+<script>
+  (function () {
+    var order = ['g4', 'g5', 'g6', 'p1', 'p2', 'p3', 's1'];
+    var el = document.getElementById('grid');
+    el.innerHTML = order.map(function (id) {
+      var g = window.GRADES[id];
+      if (!g) return '';
+      var ready = !!g.ready;
+      var href = ready ? ('app.html?g=' + encodeURIComponent(id)) : '#';
+      return '<a class="card' + (ready ? '' : ' soon') + '" href="' + href + '"' + (ready ? '' : ' aria-disabled="true" onclick="return false"') + '>' +
+        '<span class="pill">' + (ready ? 'متاح الآن' : 'قريبًا') + '</span>' +
+        '<h2>' + g.label + '</h2>' +
+        '<p>' + g.subject + ' · ' + g.term + '</p>' +
+        '<div class="bar"><i style="width:' + (ready ? '100' : '12') + '%;background:' + g.color + '"></i></div>' +
+        '<div class="go"><span>' + (ready ? 'ابدأ المراجعة' : 'بيتم تجهيز الأسئلة') + '</span><span>←</span></div>' +
+        '</a>';
+    }).join('');
+  })();
+</script>
+<script src="brand.js"></script>
+</body>
+</html>
