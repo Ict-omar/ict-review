@@ -1,5 +1,5 @@
 /* Service Worker — يخلي التطبيق يفتح بدون إنترنت */
-const CACHE = 'ict-v6';
+const CACHE = 'ict-v7';
 const SHELL = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   './bank-p2.js',
   './bank-p3.js',
   './bank-s1.js',
+  './bank-s1g.js',
   './brand.js'
 ];
 
