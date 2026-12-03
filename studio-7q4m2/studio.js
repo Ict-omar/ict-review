@@ -74,7 +74,7 @@ function drawCert(){
   ring(c,W/2,760,GOLD,'#fffaf0');
   if(studentName)fitLine(ctx,studentName,W/2,1145,NAVY,86,40,'700',W-260);
   ctx.fillStyle=GOLD;ctx.fillRect(W/2-320,1170,640,4);
-  if(G.certAward)wrapLines(ctx,G.certAward,W/2,1262,'#333',46,'400',W-300,2,70);
+  if(G.certAward)fitLine(ctx,G.certAward,W/2,1262,'#333',46,26,'400',W-300);
   if(G.certLine)wrapLines(ctx,G.certLine,W/2,1400,GOLD,40,'700',W-300,2,60);
   ctx.strokeStyle=NAVY;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(200,1530);ctx.lineTo(560,1530);ctx.stroke();
   ctx.direction='ltr';ctx.textAlign='center';ctx.fillStyle=NAVY;ctx.font='700 36px CardSans, sans-serif';ctx.fillText(B.teacher||'',380,1578);
