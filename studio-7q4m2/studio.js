@@ -76,9 +76,10 @@ function drawCert(){
   ctx.fillStyle=GOLD;ctx.fillRect(W/2-320,1170,640,4);
   if(G.certAward)fitLine(ctx,G.certAward,W/2,1262,'#333',46,26,'400',W-300);
   if(G.certLine)wrapLines(ctx,G.certLine,W/2,1400,GOLD,40,'700',W-300,2,60);
-  ctx.strokeStyle=NAVY;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(200,1530);ctx.lineTo(560,1530);ctx.stroke();
-  ctx.direction='ltr';ctx.textAlign='center';ctx.fillStyle=NAVY;ctx.font='700 36px CardSans, sans-serif';ctx.fillText(B.teacher||'',380,1578);
-  ctx.fillStyle='#555';ctx.font='700 28px CardSans, sans-serif';ctx.fillText(B.academy||'',380,1616);
+  ctx.beginPath();ctx.arc(176,1572,62,0,7);ctx.fillStyle=GOLD;ctx.fill();if(tamer)cover(ctx,tamer,176,1572,56,1,0,0);
+  ctx.strokeStyle=NAVY;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(290,1530);ctx.lineTo(650,1530);ctx.stroke();
+  ctx.direction='ltr';ctx.textAlign='center';ctx.fillStyle=NAVY;ctx.font='700 36px CardSans, sans-serif';ctx.fillText(B.teacher||'',470,1578);
+  ctx.fillStyle='#555';ctx.font='700 28px CardSans, sans-serif';ctx.fillText(B.academy||'',470,1616);
   ctx.fillStyle=GOLD;ctx.font='700 26px CardSans, sans-serif';ctx.fillText(B.page||'',W-330,1578);
 }
 function draw(){drawCard();drawCert()}
