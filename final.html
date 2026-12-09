@@ -111,20 +111,52 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){retur
 function totalQ(g){ return g.lessons.reduce(function(a,l){return a+l.questions.length;},0); }
 function screen(){ return document.getElementById('screen'); }
 function backBtn(show){ document.getElementById('back').classList.toggle('hide', !show); }
-document.getElementById('back').onclick = function(){
-  if(S.screen==='quiz'){ if(confirm('Leave this quiz? Your score will not be saved.')) go('lessons'); }
-  else go('home');
-};
+var HISTDEPTH = 0;
 
-function go(scr, opts){
-  S.screen = scr;
-  if(opts){ for(var k in opts) S[k]=opts[k]; }
-  if(scr==='home') renderHome();
-  else if(scr==='lessons') renderLessons();
-  else if(scr==='quiz') renderQuiz();
-  else if(scr==='result') renderResult();
+function snap(){
+  return {scr:S.screen, gid:S.gid, li:S.li, qi:S.qi,
+          answers:(S.answers||[]).slice(), picked:S.picked,
+          shown:!!S.shown, selfMarked:!!S.selfMarked};
+}
+
+function render(){
+  if(S.screen==='home') renderHome();
+  else if(S.screen==='lessons') renderLessons();
+  else if(S.screen==='quiz') renderQuiz();
+  else if(S.screen==='result') renderResult();
   window.scrollTo(0,0);
 }
+
+function go(scr, opts, mode){
+  S.screen = scr;
+  if(opts){ for(var k in opts) S[k]=opts[k]; }
+  if(mode==='replace'){
+    if(HISTDEPTH>0) history.replaceState(snap(),'');
+  } else if(mode!=='none'){
+    history.pushState(snap(),'');
+    HISTDEPTH++;
+  }
+  render();
+}
+
+window.addEventListener('popstate', function(e){
+  if(HISTDEPTH>0) HISTDEPTH--;
+  if(e.state){
+    S.screen=e.state.scr; S.gid=e.state.gid; S.li=e.state.li; S.qi=e.state.qi;
+    S.answers=e.state.answers||[]; S.picked=e.state.picked;
+    S.shown=!!e.state.shown; S.selfMarked=!!e.state.selfMarked;
+    render();
+  } else {
+    S.screen='home'; S.gid=null; S.li=0; S.qi=0; S.answers=[]; S.picked=null; S.shown=false;
+    render();
+  }
+});
+
+document.getElementById('back').onclick = function(){
+  if(S.screen==='quiz' && !confirm('Leave this quiz? Your score will not be saved.')) return;
+  if(HISTDEPTH>0) history.back();
+  else go('home',null,'replace');
+};
 
 function renderHome(){
   backBtn(false);
@@ -259,8 +291,8 @@ function record(){
 
 function advance(){
   var L = DATA[S.gid].lessons[S.li];
-  if(S.qi+1 < L.questions.length){ S.qi++; S.picked=null; S.shown=false; S.selfMarked=false; renderQuiz(); window.scrollTo(0,0); }
-  else go('result');
+  if(S.qi+1 < L.questions.length){ S.qi++; S.picked=null; S.shown=false; S.selfMarked=false; renderQuiz(); if(HISTDEPTH>0) history.replaceState(snap(),''); window.scrollTo(0,0); }
+  else go('result',null,'replace');
 }
 
 function renderResult(){
@@ -290,11 +322,12 @@ function renderResult(){
   }
   html += '<button class="btn gold" id="again">Try this lesson again</button><button class="btn ghost" id="other">Choose another lesson</button>';
   s.innerHTML = html;
-  document.getElementById('again').onclick = function(){ go('quiz',{qi:0,answers:[],picked:null,shown:false,selfMarked:false}); };
-  document.getElementById('other').onclick = function(){ go('lessons'); };
+  document.getElementById('again').onclick = function(){ go('quiz',{qi:0,answers:[],picked:null,shown:false,selfMarked:false},'replace'); };
+  document.getElementById('other').onclick = function(){ go('lessons',null,'replace'); };
 }
 
-go('home');
+go('home',null,'none');
+history.replaceState(snap(),'');
 </script>
 </body>
 </html>
