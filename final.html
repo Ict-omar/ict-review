@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#060d26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ICT Academy — Final Review</title>
+<link rel="manifest" href="final.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="ICT Review">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="ICT Academy interactive final review — works offline.">
 <style>
 :root{
   --bg:#060d26; --bg2:#0b1b4a; --card:#0f1c3d; --line:rgba(245,197,66,.22);
@@ -415,6 +420,11 @@ function renderResult(){
 
 go('home',null,'none');
 history.replaceState(snap(),'');
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
 </script>
 </body>
 </html>
