@@ -1,5 +1,5 @@
 /* Service Worker — يخلي التطبيق يفتح بدون إنترنت */
-const CACHE = 'ict-v8';
+const CACHE = 'ict-v9';
 const SHELL = [
   './',
   './index.html',
@@ -19,7 +19,9 @@ const SHELL = [
   './bank-p3.js',
   './bank-s1.js',
   './bank-s1g.js',
-  './brand.js'
+  './brand.js',
+  './final.html',
+  './final.webmanifest'
 ];
 
 self.addEventListener('install', (e) => {
